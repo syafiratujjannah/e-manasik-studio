@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Manasik Studio • Aplikasi Belajar Interaktif Fikih Kelas VIII</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Amiri -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js untuk Efek Suara Klik -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animasi & Kustomisasi Aplikasi Desktop */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+        .arabic-text { font-family: 'Amiri', serif; line-height: 2.2; }
+
+        /* 3D Flip Card Effect */
+        .perspective-1000 { perspective: 1000px; }
+        .flip-inner {
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-front, .flip-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-back { transform: rotateY(180deg); }
+
+        /* Animasi Transisi Panel */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-panel { animation: slideUpFade 0.35s ease-out forwards; }
+
+        /* Animasi Mengambang Halus */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
+
+        /* Pola Latar Geometris Islami Halus untuk Landing Page */
+        .islamic-pattern {
+            background-image: radial-gradient(rgba(16, 185, 129, 0.12) 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+        }
+
+        /* Sidebar Active Item */
+        .sidebar-active {
+            background-color: #ecfdf5;
+            color: #047857;
+            border-right: 4px solid #10b981;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900 overflow-x-hidden">
+
+    <!-- Notifikasi Toast Melayang -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-white text-slate-800 px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border-2 border-emerald-500">
+        <div id="toast-icon-bg" class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+            <i id="toast-icon" class="fa-solid fa-check"></i>
+        </div>
+        <div>
+            <p id="toast-title" class="text-xs font-bold text-emerald-800">Notifikasi</p>
+            <p id="toast-msg" class="text-xs text-slate-600">Pesan aksi</p>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- HALAMAN UTAMA (LANDING / WELCOME SCREEN) SEBELUM MASUK KE MENU UTAMA      -->
+    <!-- ========================================================================= -->
+    <div id="landing-screen" class="fixed inset-0 z-40 bg-gradient-to-br from-emerald-50 via-white to-emerald-100/60 islamic-pattern overflow-y-auto flex flex-col justify-between transition-opacity duration-500">
+        <!-- Navbar Minimalis Landing Page -->
+        <div class="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg shadow-emerald-200">
+                    <i class="fa-solid fa-kaaba text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base text-slate-900 tracking-tight leading-none">E-Manasik Studio</h1>
+                    <p class="text-xs text-emerald-700 font-semibold mt-1">Media Interaktif Fikih Kelas VIII</p>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 bg-white/90 backdrop-blur border border-emerald-200 px-4 py-1.5 rounded-full shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="text-xs font-bold text-emerald-800">Kurikulum MTs / SMP Islam</span>
+            </div>
+        </div>
+
+        <!-- Konten Tengah Landing Page -->
+        <div class="w-full max-w-6xl mx-auto px-6 py-8 lg:py-12 grid lg:grid-cols-12 gap-10 items-center my-auto">
+            <!-- Kolom Kiri: Teks Sambutan & Form Nama -->
+            <div class="lg:col-span-7 space-y-6 animate-panel">
+                <div class="inline-flex items-center gap-2 bg-white border border-emerald-200 text-emerald-700 text-xs font-extrabold px-4 py-1.5 rounded-full shadow-sm">
+                    <i class="fa-solid fa-sparkles text-amber-500"></i>
+                    <span>SELAMAT DATANG DI MEDIA PEMBELAJARAN DIGITAL</span>
+                </div>
+
+                <h2 class="text-3xl sm:text-5xl font-black text-slate-900 leading-[1.15] tracking-tight">
+                    Belajar Manasik <span class="text-emerald-600">Haji & Umrah</span> Lebih Seru & Interaktif
+                </h2>
+
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-xl">
+                    Pahami ketentuan Fikih Kelas VIII melalui <strong>Kartu Konsep 3D</strong>, <strong>Radar Miqat Makani</strong>, <strong>Studi Kasus Dam</strong>, hingga <strong>Studio Simulasi Manasik 2D</strong> secara langsung dalam satu aplikasi.
+                </p>
+
+                <!-- Kartu Input Nama & Tombol Masuk -->
+                <div class="bg-white/95 backdrop-blur p-5 rounded-3xl border border-emerald-200 shadow-lg shadow-emerald-900/5 max-w-lg space-y-4">
+                    <div>
+                        <label for="student-name-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            <i class="fa-solid fa-user-graduate text-emerald-600 mr-1"></i> Masukkan Nama Anda (Opsional)
+                        </label>
+                        <input type="text" id="student-name-input" placeholder="Contoh: Ahmad Fauzan" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 outline-none text-sm font-medium transition">
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button onclick="enterMainApp()" class="flex-1 py-3.5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-lg shadow-emerald-200 transition transform active:scale-95 flex items-center justify-center gap-2">
+                            <span>Masuk ke Menu Utama</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="speakText('Selamat datang di E-Manasik Studio. Silakan masukkan nama Anda dan tekan tombol Masuk ke Menu Utama untuk mulai belajar ketentuan Haji dan Umrah.')" class="py-3.5 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-sm transition flex items-center justify-center gap-2" title="Dengarkan Sambutan">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span class="sm:hidden">Dengar Suara</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Highlight 3 Fitur Utama -->
+                <div class="grid grid-cols-3 gap-3 pt-2 max-w-lg">
+                    <div class="bg-white/80 p-3 rounded-2xl border border-emerald-100 text-center">
+                        <div class="text-emerald-600 font-extrabold text-lg">6</div>
+                        <div class="text-[11px] font-semibold text-slate-600">Modul Belajar</div>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-2xl border border-emerald-100 text-center">
+                        <div class="text-emerald-600 font-extrabold text-lg">7</div>
+                        <div class="text-[11px] font-semibold text-slate-600">Tahap Simulasi</div>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-2xl border border-emerald-100 text-center">
+                        <div class="text-emerald-600 font-extrabold text-lg">10</div>
+                        <div class="text-[11px] font-semibold text-slate-600">Soal Evaluasi</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kolom Kanan: Ilustrasi Visual Ka'bah Animasi -->
+            <div class="lg:col-span-5 flex items-center justify-center">
+                <div class="relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center">
+                    <!-- Lingkaran Glow Belakang -->
+                    <div class="absolute inset-0 bg-emerald-200/40 rounded-full blur-3xl animate-pulse"></div>
+                    <div class="relative w-full h-full bg-white rounded-[2.5rem] border-2 border-emerald-100 shadow-2xl shadow-emerald-900/10 flex flex-col items-center justify-center p-8 animate-float">
+                        <svg viewBox="0 0 180 180" class="w-44 h-44 sm:w-56 sm:h-56 drop-shadow-md">
+                            <!-- Orbit Thawaf -->
+                            <ellipse cx="90" cy="115" rx="76" ry="32" fill="none" stroke="#a7f3d0" stroke-width="2" stroke-dasharray="6 5"/>
+                            <!-- Titik Jamaah -->
+                            <circle cx="24" cy="110" r="5" fill="#10b981"/>
+                            <circle cx="155" cy="118" r="5" fill="#059669"/>
+                            <circle cx="90" cy="147" r="5" fill="#34d399"/>
+                            <!-- Bangunan Ka'bah -->
+                            <rect x="48" y="42" width="84" height="84" rx="10" fill="#064e3b"/>
+                            <rect x="48" y="60" width="84" height="12" fill="#10b981"/>
+                            <rect x="80" y="84" width="20" height="32" rx="3" fill="#fbbf24"/>
+                            <circle cx="56" cy="116" r="6" fill="#fde68a"/>
+                            <!-- Bintang Atas -->
+                            <circle cx="32" cy="36" r="4" fill="#34d399"/>
+                            <circle cx="148" cy="30" r="3" fill="#10b981"/>
+                            <path d="M136 46 Q142 36 148 46 Q142 44 136 46Z" fill="#fbbf24"/>
+                        </svg>
+                        <div class="mt-2 text-center">
+                            <p class="arabic-text text-xl font-bold text-emerald-800 leading-none">لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ</p>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-1">Ketentuan Ibadah Haji dan Umrah</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Landing Page -->
+        <div class="w-full max-w-6xl mx-auto px-6 py-4 text-center sm:flex sm:items-center sm:justify-between text-xs text-slate-500 border-t border-emerald-100/80">
+            <p>© 2026 E-Manasik Studio • Pembelajaran Fikih Kelas VIII MTs</p>
+            <p class="mt-1 sm:mt-0 font-medium text-emerald-700">Versi 2.0 • Siap Digunakan di Desktop & Ponsel</p>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- LAYOUT UTAMA APLIKASI DESKTOP (SIDEBAR KIRI + WORKSPACE KANAN)            -->
+    <!-- ========================================================================= -->
+    <div id="main-app-container" class="hidden min-h-screen flex flex-col lg:flex-row bg-white">
+
+        <!-- SIDEBAR NAVIGASI KIRI (DESKTOP APP STYLE) -->
+        <aside class="w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between shrink-0 lg:h-screen lg:sticky lg:top-0 z-30">
+            <div>
+                <!-- Header Brand Aplikasi -->
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between lg:justify-start gap-3">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="returnToLanding()" title="Kembali ke Halaman Utama">
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-200">
+                            <i class="fa-solid fa-kaaba text-xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h1 class="font-extrabold text-base text-slate-900 tracking-tight">E-Manasik</h1>
+                                <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">v2.0</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Fikih Kelas VIII • MTs</p>
+                        </div>
+                    </div>
+                    <!-- Badge XP Mobile -->
+                    <div class="lg:hidden flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+                        <i class="fa-solid fa-star text-emerald-600 text-xs"></i>
+                        <span id="xp-display-mobile" class="text-xs font-extrabold text-emerald-800">0 XP</span>
+                    </div>
+                </div>
+
+                <!-- Widget Progres Belajar Real-Time (Desktop) -->
+                <div class="hidden lg:block p-5 bg-emerald-50/60 border-b border-emerald-100">
+                    <div class="flex items-center justify-between mb-1">
+                        <span id="sidebar-user-greeting" class="text-xs font-extrabold text-emerald-950 truncate pr-2">Halo, Siswa!</span>
+                        <span id="xp-display" class="text-xs font-extrabold bg-white text-emerald-700 px-2.5 py-0.5 rounded-full border border-emerald-200 shadow-sm shrink-0">0 XP</span>
+                    </div>
+                    <div class="w-full bg-white h-2.5 rounded-full overflow-hidden border border-emerald-200 mt-1.5">
+                        <div id="global-progress-bar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 10%"></div>
+                    </div>
+                    <p id="xp-rank-label" class="text-[11px] text-emerald-700 mt-1.5 font-medium">Level: Calon Jamaah Pemula</p>
+                </div>
+
+                <!-- Daftar Menu Modul Aplikasi -->
+                <nav class="p-3 flex lg:flex-col gap-1 overflow-x-auto">
+                    <button onclick="navigateApp('dashboard')" id="nav-dashboard" class="sidebar-btn sidebar-active flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-left transition whitespace-nowrap">
+                        <i class="fa-solid fa-compass w-5 text-center"></i>
+                        <div>
+                            <div class="leading-tight">Beranda & Peta Konsep</div>
+                            <div class="text-[11px] font-normal text-slate-400 hidden lg:block">Tujuan & Peta Interaktif</div>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateApp('konsep')" id="nav-konsep" class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-slate-50 text-left transition whitespace-nowrap">
+                        <i class="fa-solid fa-layer-group w-5 text-center text-emerald-600"></i>
+                        <div>
+                            <div class="leading-tight">Kartu Konsep & Dalil</div>
+                            <div class="text-[11px] font-normal text-slate-400 hidden lg:block">Flip-Card 4 Mazhab & Syarat</div>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateApp('miqat')" id="nav-miqat" class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-slate-50 text-left transition whitespace-nowrap">
+                        <i class="fa-solid fa-map-location-dot w-5 text-center text-emerald-600"></i>
+                        <div>
+                            <div class="leading-tight">Radar Miqat & Syarat</div>
+                            <div class="text-[11px] font-normal text-slate-400 hidden lg:block">Peta Miqat, Thawaf & Sa'i</div>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateApp('kasus')" id="nav-kasus" class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-slate-50 text-left transition whitespace-nowrap">
+                        <i class="fa-solid fa-scale-balanced w-5 text-center text-emerald-600"></i>
+                        <div>
+                            <div class="leading-tight">Lab Fikih & Larangan</div>
+                            <div class="text-[11px] font-normal text-slate-400 hidden lg:block">Rukun/Wajib & Simulasi Dam</div>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateApp('simulasi')" id="nav-simulasi" class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-slate-50 text-left transition whitespace-nowrap">
+                        <i class="fa-solid fa-person-walking w-5 text-center text-emerald-600"></i>
+                        <div>
+                            <div class="leading-tight">Studio Simulasi Manasik</div>
+                            <div class="text-[11px] font-normal text-slate-400 hidden lg:block">Animasi Interaktif 7 Tahap</div>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateApp('evaluasi')" id="nav-evaluasi" class="sidebar-btn flex items-center gap-3 px-4 py-3 rounded-xl text-sm text-slate-600 hover:bg-slate-50 text-left transition whitespace-nowrap">
+                        <i class="fa-solid fa-trophy w-5 text-center text-emerald-600"></i>
+                        <div>
+                            <div class="leading-tight">Ujian Kompetensi</div>
+                            <div class="text-[11px] font-normal text-slate-400 hidden lg:block">10 Soal Evaluasi Otomatis</div>
+                        </div>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Tombol Dokumen Proyek & Kembali ke Halaman Awal -->
+            <div class="p-4 border-t border-slate-100 hidden lg:flex flex-col gap-2">
+                <button onclick="navigateApp('proyek')" id="nav-proyek" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border-2 border-emerald-600 font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-file-lines"></i> Perangkat GBIM & Flow Card
+                </button>
+                <button onclick="returnToLanding()" class="w-full py-2 px-4 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 font-semibold text-xs transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-house"></i> Kembali ke Halaman Utama
+                </button>
+            </div>
+        </aside>
+
+        <!-- AREA KERJA UTAMA (WORKSPACE DESKTOP DOMINAN PUTIH & HIJAU) -->
+        <div class="flex-1 flex flex-col min-w-0 bg-slate-50/40">
+
+            <!-- Top Action Bar -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+                <div>
+                    <div class="flex items-center gap-2 text-xs text-emerald-600 font-semibold">
+                        <span>Modul Fikih Kelas VIII</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        <span id="breadcrumb-current">Beranda & Peta Konsep</span>
+                    </div>
+                    <h2 id="page-header-title" class="text-lg sm:text-xl font-extrabold text-slate-900">Ketentuan Ibadah Haji dan Umrah</h2>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="returnToLanding()" class="lg:hidden px-3 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs" title="Halaman Utama">
+                        <i class="fa-solid fa-house"></i>
+                    </button>
+                    <button onclick="navigateApp('proyek')" class="lg:hidden px-3 py-2 rounded-xl border border-emerald-600 text-emerald-700 font-bold text-xs">
+                        <i class="fa-solid fa-folder-open mr-1"></i> GBIM
+                    </button>
+                    <button onclick="navigateApp('simulasi')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm shadow-emerald-200 transition flex items-center gap-2">
+                        <i class="fa-solid fa-play"></i> Buka Simulasi Manasik
+                    </button>
+                </div>
+            </header>
+
+            <!-- KONTEN DINAMIS WORKSPACE -->
+            <main class="p-6 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+                <!-- 1. VIEW: DASHBOARD & PETA KONSEP INTERAKTIF -->
+                <section id="view-dashboard" class="app-view animate-panel space-y-6">
+                    <!-- Hero Card Putih-Hijau -->
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-100 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+                        <div class="space-y-3 max-w-2xl relative z-10">
+                            <span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> APLIKASI BELAJAR INTERAKTIF
+                            </span>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+                                Meraih Tiket Surga: Eksplorasi Manasik <span class="text-emerald-600">Haji & Umrah</span>
+                            </h3>
+                            <p class="text-sm text-slate-600 leading-relaxed">
+                                Klik setiap kartu konsep, uji radar batas miqat, pecahkan studi kasus larangan ihram, dan praktikkan langsung gerakan thawaf hingga melontar jumrah pada kanvas interaktif.
+                            </p>
+                            <div class="pt-2 flex flex-wrap gap-3">
+                                <button onclick="navigateApp('konsep')" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition shadow-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-hand-pointer"></i> Mulai Eksplorasi Kartu
+                                </button>
+                                <button onclick="speakText('Selamat datang di Aplikasi Belajar Interaktif E-Manasik Fikih Kelas Delapan. Silakan klik menu di sebelah kiri untuk memulai belajar.')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-volume-high"></i> Panduan Suara
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Ilustrasi Animasi Ka'bah SVG -->
+                        <div class="w-44 h-44 bg-emerald-50 rounded-3xl border border-emerald-100 flex items-center justify-center shrink-0 animate-float">
+                            <svg viewBox="0 0 120 120" class="w-32 h-32">
+                                <rect x="25" y="30" width="70" height="70" rx="8" fill="#064e3b" />
+                                <rect x="25" y="45" width="70" height="10" fill="#10b981" />
+                                <rect x="52" y="65" width="16" height="25" rx="2" fill="#34d399" />
+                                <circle cx="32" cy="92" r="5" fill="#fbbf24" />
+                                <path d="M20 102 H100" stroke="#059669" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Peta Konsep Interaktif -->
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-base">Peta Konsep Interaktif (Klik Cabang Materi)</h4>
+                                <p class="text-xs text-slate-500">Pilih salah satu node di bawah untuk melihat ringkasan kompetensi & langsung menuju modulnya</p>
+                            </div>
+                            <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">+5 XP / Klik</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                            <button onclick="selectConceptNode(0)" class="concept-node p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 text-left transition hover:shadow-md">
+                                <span class="text-xs font-extrabold text-emerald-700">01 • DASAR</span>
+                                <h5 class="font-bold text-slate-900 text-sm mt-1">Pengertian & Dalil</h5>
+                                <p class="text-[11px] text-slate-600 mt-1">Makna bahasa, istilah, & hukum 4 mazhab</p>
+                            </button>
+                            <button onclick="selectConceptNode(1)" class="concept-node p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition hover:shadow-md">
+                                <span class="text-xs font-extrabold text-emerald-600">02 • SYARAT</span>
+                                <h5 class="font-bold text-slate-900 text-sm mt-1">Wajib & Miqat</h5>
+                                <p class="text-[11px] text-slate-600 mt-1">5 syarat wajib, miqat zamani & makani</p>
+                            </button>
+                            <button onclick="selectConceptNode(2)" class="concept-node p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition hover:shadow-md">
+                                <span class="text-xs font-extrabold text-emerald-600">03 • KETENTUAN</span>
+                                <h5 class="font-bold text-slate-900 text-sm mt-1">Rukun & Wajib</h5>
+                                <p class="text-[11px] text-slate-600 mt-1">Perbedaan sahnya haji & denda dam</p>
+                            </button>
+                            <button onclick="selectConceptNode(3)" class="concept-node p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition hover:shadow-md">
+                                <span class="text-xs font-extrabold text-emerald-600">04 • LARANGAN</span>
+                                <h5 class="font-bold text-slate-900 text-sm mt-1">Sunnah & Ihram</h5>
+                                <p class="text-[11px] text-slate-600 mt-1">8 sunnah, 10 larangan, & jenis dam</p>
+                            </button>
+                            <button onclick="selectConceptNode(4)" class="concept-node p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition hover:shadow-md">
+                                <span class="text-xs font-extrabold text-emerald-600">05 • PRAKTIK</span>
+                                <h5 class="font-bold text-slate-900 text-sm mt-1">Macam & Manasik</h5>
+                                <p class="text-[11px] text-slate-600 mt-1">Ifrad, Tamattu', Qiran & urutan manasik</p>
+                            </button>
+                        </div>
+
+                        <div id="node-preview-box" class="mt-4 p-5 rounded-2xl bg-emerald-50/50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <span id="node-preview-kd" class="text-xs font-bold text-emerald-700">Subcapaian 3.1.1</span>
+                                <h5 id="node-preview-title" class="font-bold text-slate-900 text-base">Pengertian Haji & Umrah beserta Dalil Naqli</h5>
+                                <p id="node-preview-desc" class="text-xs text-slate-600 mt-1">Memahami perbedaan mendasar antara ibadah haji yang terikat waktu & tempat (Arafah, Muzdalifah, Mina) dengan umrah yang dapat dilakukan sepanjang tahun.</p>
+                            </div>
+                            <button id="node-preview-btn" onclick="navigateApp('konsep')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                                Buka Modul Ini <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. VIEW: KARTU KONSEP INTERAKTIF (3D FLIP CARDS) & DALIL -->
+                <section id="view-konsep" class="app-view hidden animate-panel space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-lg">Kartu Konsep Interaktif (Klik Kartu untuk Membalik)</h3>
+                                <p class="text-xs text-slate-500">Klik setiap kartu di bawah ini untuk membuka penjelasan detail & pendapat ulama</p>
+                            </div>
+                            <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-xl border border-emerald-200">
+                                <i class="fa-solid fa-rotate mr-1"></i> Klik untuk Flip 3D
+                            </span>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-5">
+                            <div onclick="toggleFlipCard(this, 'flip-haji')" class="perspective-1000 h-64 cursor-pointer group">
+                                <div class="flip-inner relative w-full h-full">
+                                    <div class="flip-front absolute inset-0 bg-white border-2 border-emerald-200 group-hover:border-emerald-500 rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-sm transition">
+                                        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-3">
+                                            <i class="fa-solid fa-kaaba"></i>
+                                        </div>
+                                        <h4 class="font-extrabold text-slate-900 text-lg">Makna & Hukum Haji</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Apa arti Al-Qashdu & bagaimana hukumnya?</p>
+                                        <span class="mt-4 text-xs font-bold text-emerald-600 flex items-center gap-1">
+                                            <i class="fa-solid fa-hand-pointer"></i> Klik untuk balik kartu
+                                        </span>
+                                    </div>
+                                    <div class="flip-back absolute inset-0 bg-emerald-700 text-white rounded-2xl p-5 flex flex-col justify-between shadow-md">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-800 px-2 py-0.5 rounded">Definisi & Hukum</span>
+                                            <p class="text-xs leading-relaxed mt-2">
+                                                <strong>Bahasa:</strong> <em>Al-Qashdu</em> (menyengaja sesuatu yang agung).<br>
+                                                <strong>Istilah:</strong> Berziarah ke Ka'bah, Arafah, Muzdalifah & Mina pada bulan haji untuk beribadah.<br>
+                                                <strong>Hukum:</strong> <strong>Fardhu 'Ain</strong> (sekali seumur hidup bagi yang mampu).
+                                            </p>
+                                        </div>
+                                        <div class="text-[11px] text-emerald-200 font-semibold text-right">Klik lagi untuk menutup ↺</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div onclick="toggleFlipCard(this, 'flip-umrah')" class="perspective-1000 h-64 cursor-pointer group">
+                                <div class="flip-inner relative w-full h-full">
+                                    <div class="flip-front absolute inset-0 bg-white border-2 border-emerald-200 group-hover:border-emerald-500 rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-sm transition">
+                                        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-3">
+                                            <i class="fa-solid fa-mosque"></i>
+                                        </div>
+                                        <h4 class="font-extrabold text-slate-900 text-lg">Makna & Hukum Umrah</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Perbedaan pendapat 4 Mazhab tentang Umrah</p>
+                                        <span class="mt-4 text-xs font-bold text-emerald-600 flex items-center gap-1">
+                                            <i class="fa-solid fa-hand-pointer"></i> Klik untuk balik kartu
+                                        </span>
+                                    </div>
+                                    <div class="flip-back absolute inset-0 bg-emerald-700 text-white rounded-2xl p-5 flex flex-col justify-between shadow-md">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-800 px-2 py-0.5 rounded">Hukum 4 Mazhab</span>
+                                            <p class="text-xs leading-relaxed mt-2">
+                                                Berkunjung ke Baitullah untuk thawaf, sa'i, & tahallul kapan saja sepanjang tahun.<br><br>
+                                                • <strong>Syafi'i & Hanbali:</strong> Wajib 1x seumur hidup.<br>
+                                                • <strong>Hanafi & Maliki:</strong> Sunnah Muakkadah.
+                                            </p>
+                                        </div>
+                                        <div class="text-[11px] text-emerald-200 font-semibold text-right">Klik lagi untuk menutup ↺</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div onclick="toggleFlipCard(this, 'flip-syarat')" class="perspective-1000 h-64 cursor-pointer group">
+                                <div class="flip-inner relative w-full h-full">
+                                    <div class="flip-front absolute inset-0 bg-white border-2 border-emerald-200 group-hover:border-emerald-500 rounded-2xl p-6 flex flex-col items-center justify-center text-center shadow-sm transition">
+                                        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl mb-3">
+                                            <i class="fa-solid fa-user-check"></i>
+                                        </div>
+                                        <h4 class="font-extrabold text-slate-900 text-lg">5 Syarat Wajib Haji</h4>
+                                        <p class="text-xs text-slate-500 mt-1">Siapa saja yang terkena kewajiban haji?</p>
+                                        <span class="mt-4 text-xs font-bold text-emerald-600 flex items-center gap-1">
+                                            <i class="fa-solid fa-hand-pointer"></i> Klik untuk balik kartu
+                                        </span>
+                                    </div>
+                                    <div class="flip-back absolute inset-0 bg-emerald-700 text-white rounded-2xl p-5 flex flex-col justify-between shadow-md">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-800 px-2 py-0.5 rounded">5 Kriteria Mukallaf</span>
+                                            <ol class="text-xs space-y-1 mt-2 list-decimal list-inside">
+                                                <li>Beragama <strong>Islam</strong></li>
+                                                <li><strong>Baligh</strong> (dewasa)</li>
+                                                <li><strong>Berakal sehat</strong></li>
+                                                <li><strong>Merdeka</strong> (bukan budak)</li>
+                                                <li><strong>Istitha'ah</strong> (mampu fisik, biaya, & aman di perjalanan)</li>
+                                            </ol>
+                                        </div>
+                                        <div class="text-[11px] text-emerald-200 font-semibold text-right">Klik lagi untuk menutup ↺</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="font-extrabold text-slate-900 text-lg">Dalil Al-Qur'an & Hadits (Pilih Tab Dalil)</h3>
+                            <div class="flex gap-2">
+                                <button onclick="switchDalil(0)" id="dalil-tab-0" class="dalil-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition">QS. Ali Imran: 97</button>
+                                <button onclick="switchDalil(1)" id="dalil-tab-1" class="dalil-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50 transition">QS. Al-Baqarah: 196</button>
+                                <button onclick="switchDalil(2)" id="dalil-tab-2" class="dalil-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50 transition">HR. Muslim (1x Seumur Hidup)</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-3">
+                                <span id="dalil-source" class="text-xs font-extrabold text-emerald-800 bg-white px-3 py-1 rounded-full border border-emerald-200">Surah Ali Imran Ayat 97</span>
+                                <button onclick="readDalilAudio()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-volume-high"></i> Dengarkan Bacaan
+                                </button>
+                            </div>
+                            <p id="dalil-arabic" class="arabic-text text-2xl sm:text-3xl text-right text-slate-900 my-3" dir="rtl">
+                                وَلِلَّهِ عَلَى النَّاسِ حِجُّ الْبَيْتِ مَنِ اسْتَطَاعَ إِلَيْهِ سَبِيلًا ۚ وَمَن كَفَرَ فَإِنَّ اللَّهَ غَنِيٌّ عَنِ الْعَالَمِينَ
+                            </p>
+                            <p id="dalil-trans" class="text-sm text-slate-700 italic leading-relaxed">
+                                "Mengerjakan haji adalah kewajiban manusia terhadap Allah, yaitu (bagi) orang yang sanggup mengadakan perjalanan ke Baitullah. Barangsiapa mengingkari (kewajiban haji), maka sesungguhnya Allah Maha Kaya dari semesta alam."
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. VIEW: RADAR MIQAT MAKANI & SYARAT THAWAF / SA'I -->
+                <section id="view-miqat" class="app-view hidden animate-panel space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-lg">Radar Interaktif Miqat Makani</h3>
+                                <p class="text-xs text-slate-500">Klik tombol wilayah asal kedatangan jamaah untuk mengaktifkan radar jalur Miqat menuju Makkah</p>
+                            </div>
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">5 Batas Miqat</span>
+                        </div>
+
+                        <div class="grid lg:grid-cols-12 gap-6 items-center">
+                            <div class="lg:col-span-5 space-y-2">
+                                <button onclick="selectMiqatRadar(0)" id="miqat-btn-0" class="miqat-radar-btn w-full p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="font-bold text-sm text-emerald-900">1. Dzul Hulaifah (Bir Ali)</div>
+                                        <div class="text-xs text-slate-600">Dari arah Madinah (Indonesia Gel. II)</div>
+                                    </div>
+                                    <i class="fa-solid fa-location-crosshairs text-emerald-600"></i>
+                                </button>
+                                <button onclick="selectMiqatRadar(1)" id="miqat-btn-1" class="miqat-radar-btn w-full p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-800">2. Yalamlam</div>
+                                        <div class="text-xs text-slate-500">Dari arah Yaman & Indonesia (Gel. I)</div>
+                                    </div>
+                                    <i class="fa-solid fa-plane text-slate-400"></i>
+                                </button>
+                                <button onclick="selectMiqatRadar(2)" id="miqat-btn-2" class="miqat-radar-btn w-full p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-800">3. Juhfah</div>
+                                        <div class="text-xs text-slate-500">Dari arah Mesir, Syam, Maroko</div>
+                                    </div>
+                                    <i class="fa-solid fa-compass text-slate-400"></i>
+                                </button>
+                                <button onclick="selectMiqatRadar(3)" id="miqat-btn-3" class="miqat-radar-btn w-full p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-800">4. Qarnul Manazil</div>
+                                        <div class="text-xs text-slate-500">Dari arah Najd / Riyadh</div>
+                                    </div>
+                                    <i class="fa-solid fa-compass text-slate-400"></i>
+                                </button>
+                                <button onclick="selectMiqatRadar(4)" id="miqat-btn-4" class="miqat-radar-btn w-full p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition flex items-center justify-between">
+                                    <div>
+                                        <div class="font-bold text-sm text-slate-800">5. Dzatu Irqin</div>
+                                        <div class="text-xs text-slate-500">Dari arah Irak / Masyriq</div>
+                                    </div>
+                                    <i class="fa-solid fa-compass text-slate-400"></i>
+                                </button>
+                            </div>
+
+                            <div class="lg:col-span-7 bg-emerald-950 rounded-3xl p-5 text-white relative overflow-hidden">
+                                <svg viewBox="0 0 400 250" class="w-full h-56">
+                                    <circle cx="200" cy="125" r="95" fill="none" stroke="#065f46" stroke-width="1.5" stroke-dasharray="4 4"/>
+                                    <circle cx="200" cy="125" r="55" fill="none" stroke="#047857" stroke-width="1.5"/>
+                                    <circle cx="200" cy="125" r="16" fill="#10b981"/>
+                                    <text x="200" y="152" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="bold">MAKKAH (KA'BAH)</text>
+                                    <line id="radar-line" x1="200" y1="30" x2="200" y2="125" stroke="#34d399" stroke-width="3" stroke-dasharray="6 4"/>
+                                    <circle id="radar-point" cx="200" cy="30" r="9" fill="#fbbf24"/>
+                                    <text id="radar-point-label" x="200" y="18" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="bold">Bir Ali (Utara • ±450 km)</text>
+                                </svg>
+                                <div id="miqat-detail-card" class="mt-2 bg-emerald-900/80 border border-emerald-700 p-3.5 rounded-2xl text-xs text-emerald-100">
+                                    <strong>Dzul Hulaifah (Bir Ali):</strong> Terletak di sebelah utara Makkah (± 450 km). Menjadi miqat jamaah yang datang dari Madinah, termasuk jamaah haji Indonesia gelombang kedua.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-extrabold text-slate-900 text-base">Checklist 8 Syarat Sah Thawaf</h4>
+                                <span id="thawaf-check-count" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">0 / 8 Dicek</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3">Klik setiap syarat untuk menandai pemahaman Anda:</p>
+                            <div id="thawaf-checklist" class="space-y-2"></div>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-extrabold text-slate-900 text-base">Checklist 7 Syarat Sah Sa'i</h4>
+                                <span id="sai-check-count" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">0 / 7 Dicek</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3">Klik setiap syarat untuk menandai pemahaman Anda:</p>
+                            <div id="sai-checklist" class="space-y-2"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. VIEW: LAB FIKIH -->
+                <section id="view-kasus" class="app-view hidden animate-panel space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border-2 border-emerald-500 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Laboratorium Fikih Interaktif</span>
+                                <h3 class="font-extrabold text-slate-900 text-lg">Simulator Keputusan Hukum & Konsekuensi Dam</h3>
+                            </div>
+                            <span id="case-counter" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full">Kasus 1 dari 4</span>
+                        </div>
+
+                        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-5 mb-4">
+                            <p class="text-xs font-bold text-emerald-800 mb-1"><i class="fa-solid fa-clipboard-question mr-1"></i> Studi Kasus Jamaah:</p>
+                            <p id="case-scenario" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+                                Pak Ahmad melaksanakan Haji Tamattu'. Karena kelelahan setelah wukuf di Arafah, ia tertidur di bus dan melewati Muzdalifah tanpa sempat mabit (bermalam) melewati tengah malam. Bagaimana hukum haji Pak Ahmad?
+                            </p>
+                        </div>
+
+                        <div class="grid sm:grid-cols-3 gap-3">
+                            <button onclick="evaluateCase(0)" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-white text-left transition">
+                                <span class="text-xs font-extrabold text-emerald-700">OPSI A</span>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1">Hajinya Batal & Wajib Mengulang Tahun Depan</p>
+                            </button>
+                            <button onclick="evaluateCase(1)" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-white text-left transition">
+                                <span class="text-xs font-extrabold text-emerald-700">OPSI B</span>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1">Hajinya Tetap Sah, Wajib Membayar Dam 1 Kambing</p>
+                            </button>
+                            <button onclick="evaluateCase(2)" class="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-500 bg-white text-left transition">
+                                <span class="text-xs font-extrabold text-emerald-700">OPSI C</span>
+                                <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1">Sah Sempurna Tanpa Denda Apapun</p>
+                            </button>
+                        </div>
+
+                        <div id="case-feedback" class="hidden mt-4 p-4 rounded-2xl text-xs sm:text-sm"></div>
+                        <div class="mt-4 flex justify-end">
+                            <button onclick="nextCase()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                                Kasus Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                            <h4 class="font-extrabold text-emerald-800 text-base mb-3 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs">6</span>
+                                Rukun Haji (Penentu Sahnya Haji)
+                            </h4>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                <li class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>1. Ihram:</strong> Niat memulai ibadah haji/umrah.</li>
+                                <li class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>2. Wukuf di Arafah:</strong> 9 Dzulhijjah (tidak ada pada umrah).</li>
+                                <li class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>3. Thawaf Ifadhah:</strong> Mengelilingi Ka'bah 7 kali.</li>
+                                <li class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>4. Sa'i:</strong> Berjalan Shafa ke Marwah 7 kali.</li>
+                                <li class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>5. Tahallul:</strong> Mencukur rambut min. 3 helai.</li>
+                                <li class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-100"><strong>6. Tertib:</strong> Dilakukan secara berurutan.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                            <h4 class="font-extrabold text-slate-900 text-base mb-3 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-slate-800 text-white flex items-center justify-center text-xs">6</span>
+                                Wajib Haji (Ditinggal Wajib Dam)
+                            </h4>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>1. Ihram dari Miqat:</strong> Memulai niat dari batas miqat.</li>
+                                <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>2. Mabit di Muzdalifah:</strong> Bermalam lewat tengah malam 10 Dzulhijjah.</li>
+                                <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>3. Mabit di Mina:</strong> Bermalam pada hari Tasyriq (Nafar Awal/Tsani).</li>
+                                <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>4. Melontar Jumrah:</strong> Aqabah (10 Dzulhijjah) & Ula, Wustha, Aqabah.</li>
+                                <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>5. Meninggalkan Larangan Ihram:</strong> 10 larangan selama ihram.</li>
+                                <li class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong>6. Thawaf Wada':</strong> Thawaf perpisahan sebelum pulang.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. VIEW: STUDIO SIMULASI MANASIK -->
+                <section id="view-simulasi" class="app-view hidden animate-panel space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+                            <div>
+                                <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Simulasi Animasi Interaktif</span>
+                                <h3 class="text-xl font-extrabold text-slate-900">Alur Manasik Haji Tamattu' (7 Tahapan)</h3>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="toggleVideoMode()" id="btn-video-play" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-2">
+                                    <i class="fa-solid fa-play"></i> <span>Putar Otomatis</span>
+                                </button>
+                                <span id="step-counter" class="text-xs font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl">Tahap 1 / 7</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-7 gap-1.5 mb-6" id="sim-stepper-bar"></div>
+
+                        <div class="grid lg:grid-cols-12 gap-6">
+                            <div class="lg:col-span-6 bg-emerald-950 rounded-3xl p-4 text-white flex flex-col justify-between shadow-md">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span id="sim-date" class="text-xs bg-emerald-500 text-white font-bold px-3 py-1 rounded-full">Bulan Syawal / Dzulqa'dah</span>
+                                    <span class="text-[11px] text-emerald-300 font-semibold flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Kanvas Interaktif
+                                    </span>
+                                </div>
+
+                                <div onclick="triggerStepPractice()" class="w-full aspect-video bg-emerald-900/60 rounded-2xl overflow-hidden border border-emerald-700 relative cursor-pointer group">
+                                    <canvas id="manasikCanvas" class="w-full h-full block"></canvas>
+                                    <div class="absolute bottom-2.5 right-2.5 bg-white/95 text-emerald-950 text-[11px] font-bold px-3 py-1 rounded-xl shadow flex items-center gap-1.5 group-hover:scale-105 transition">
+                                        <i class="fa-solid fa-hand-pointer text-emerald-600"></i> Klik Kanvas untuk Aksi
+                                    </div>
+                                </div>
+
+                                <div class="mt-3 flex items-center justify-between gap-2 bg-emerald-900/90 p-2.5 rounded-2xl border border-emerald-700">
+                                    <span id="sim-action-counter" class="text-xs font-bold text-emerald-200 pl-2">Status: Siap Praktik</span>
+                                    <button onclick="triggerStepPractice()" id="btn-step-practice" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow">
+                                        <i class="fa-solid fa-bolt"></i> <span>Lakukan Amalan</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-6 flex flex-col justify-between bg-slate-50/70 p-5 rounded-3xl border border-slate-200 space-y-4">
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span id="sim-location" class="text-xs font-bold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
+                                            <i class="fa-solid fa-location-dot mr-1"></i> Miqat (Bir Ali / Yalamlam)
+                                        </span>
+                                        <button onclick="readCurrentStepNarration()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5">
+                                            <i class="fa-solid fa-volume-high"></i> Suara Narator
+                                        </button>
+                                    </div>
+                                    <h4 id="sim-title" class="text-xl font-extrabold text-slate-900">1. Ihram Umrah dari Miqat</h4>
+                                    <p id="sim-desc" class="text-sm text-slate-600 leading-relaxed">
+                                        Jamaah mandi sunnah, memakai pakaian ihram (2 helai kain putih tanpa jahitan bagi laki-laki), shalat sunnah ihram 2 rakaat, kemudian mengucapkan niat umrah dari miqat.
+                                    </p>
+                                </div>
+
+                                <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
+                                    <p class="text-xs font-bold text-emerald-700 mb-1">Bacaan Niat / Talbiyah:</p>
+                                    <p id="sim-arabic" class="arabic-text text-2xl text-right text-slate-900" dir="rtl">لَبَّيْكَ اللَّهُمَّ عُمْرَةً — لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ</p>
+                                    <p id="sim-latin" class="text-xs text-slate-500 italic mt-1">"Labbaikallahumma 'Umratan" (Aku sambut panggilan-Mu ya Allah untuk berumrah).</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center mt-6 pt-4 border-t border-slate-100">
+                            <button onclick="changeSimStep(-1)" id="btn-sim-prev" disabled class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-400 cursor-not-allowed transition flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-left"></i> Tahap Sebelumnya
+                            </button>
+                            <button onclick="changeSimStep(1)" id="btn-sim-next" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center gap-2">
+                                Tahap Selanjutnya <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. VIEW: KUIS EVALUASI -->
+                <section id="view-evaluasi" class="app-view hidden animate-panel">
+                    <div class="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-sm max-w-3xl mx-auto">
+                        <div id="quiz-container">
+                            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
+                                <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Evaluasi Kompetensi Fikih VIII</span>
+                                <span id="quiz-progress-text" class="text-xs font-extrabold bg-emerald-50 text-emerald-800 px-3 py-1 rounded-full border border-emerald-200">Soal 1 / 10</span>
+                            </div>
+                            <h3 id="quiz-question" class="text-lg font-extrabold text-slate-900 mb-5">Memuat soal...</h3>
+                            <div id="quiz-options" class="space-y-3"></div>
+                            <div id="quiz-feedback" class="hidden mt-4 p-4 rounded-2xl text-sm"></div>
+                            <div class="mt-6 flex justify-end">
+                                <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition">
+                                    Soal Selanjutnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="quiz-result" class="hidden text-center py-6 space-y-4">
+                            <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-3xl flex items-center justify-center text-4xl mx-auto">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                            <h3 class="text-2xl font-extrabold text-slate-900">Evaluasi Selesai!</h3>
+                            <p class="text-slate-500 text-sm">Skor akhir penguasaan materi Ketentuan Haji dan Umrah Anda:</p>
+                            <div id="quiz-score-display" class="text-5xl font-black text-emerald-600">100</div>
+                            <p id="quiz-predicate" class="text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 inline-block px-4 py-1.5 rounded-full">Mumtaz (Sangat Baik)</p>
+                            <div class="pt-4">
+                                <button onclick="resetQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition">
+                                    <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi Evaluasi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 7. VIEW: DOKUMEN PROYEK -->
+                <section id="view-proyek" class="app-view hidden animate-panel space-y-6">
+                    <div class="bg-white p-6 rounded-3xl border border-emerald-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold text-emerald-600 uppercase">Perangkat Proyek MK Media Pembelajaran</span>
+                            <h3 class="text-xl font-extrabold text-slate-900 mt-1">GBIM, Flow Card, & Storyboard Aplikasi</h3>
+                            <p class="text-xs text-slate-500 mt-1">Dokumen rancangan proyek untuk materi Fikih Kelas VIII (Haji & Umrah)</p>
+                        </div>
+                        <button onclick="copyProjectDocs()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-2 self-start">
+                            <i class="fa-solid fa-copy"></i> Salin Dokumen Proyek
+                        </button>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                        <h4 class="font-extrabold text-slate-900 text-base">1. Garis Besar Isi Media (GBIM)</h4>
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-xs sm:text-sm text-left">
+                                <thead class="bg-emerald-700 text-white">
+                                    <tr>
+                                        <th class="px-4 py-3">No</th>
+                                        <th class="px-4 py-3">Subcapaian Pembelajaran</th>
+                                        <th class="px-4 py-3">Materi Pokok</th>
+                                        <th class="px-4 py-3">Interaktivitas Aplikasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="px-4 py-3 font-bold">1</td>
+                                        <td class="px-4 py-3">3.1.1 Pengertian & Dalil Haji/Umrah</td>
+                                        <td class="px-4 py-3">Makna bahasa/istilah, 4 mazhab, QS. Ali Imran: 97</td>
+                                        <td class="px-4 py-3">3D Flip-Card & Pemutar Dalil Suara</td>
+                                    </tr>
+                                    <tr class="bg-slate-50">
+                                        <td class="px-4 py-3 font-bold">2</td>
+                                        <td class="px-4 py-3">3.1.2 Syarat Wajib & Miqat</td>
+                                        <td class="px-4 py-3">5 Syarat wajib & 5 Batas Miqat Makani</td>
+                                        <td class="px-4 py-3">Peta Radar Miqat & Checklist Syarat Thawaf/Sa'i</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-4 py-3 font-bold">3</td>
+                                        <td class="px-4 py-3">3.1.3 & 3.1.4 Rukun, Wajib & Larangan</td>
+                                        <td class="px-4 py-3">6 Rukun, 6 Wajib, Larangan Ihram & Dam</td>
+                                        <td class="px-4 py-3">Laboratorium Studi Kasus Fikih Interaktif</td>
+                                    </tr>
+                                    <tr class="bg-slate-50">
+                                        <td class="px-4 py-3 font-bold">4</td>
+                                        <td class="px-4 py-3">4.1.1 Simulasi Manasik</td>
+                                        <td class="px-4 py-3">Urutan pelaksanaan Haji Tamattu' (7 tahap)</td>
+                                        <td class="px-4 py-3">Kanvas Animasi 2D Klik-Aksi & Evaluasi 10 Soal</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+                            <h4 class="font-extrabold text-slate-900 text-base">2. Flow Card (Alur Navigasi)</h4>
+                            <div class="p-4 bg-emerald-50/70 rounded-2xl border border-emerald-200 text-xs space-y-2 font-semibold text-emerald-950">
+                                <div>[LANDING PAGE] → Input Nama → Menu Utama</div>
+                                <div class="pl-4">├── Modul 1: Kartu Konsep 3D & Dalil Audio</div>
+                                <div class="pl-4">├── Modul 2: Radar Miqat Makani & Checklist Syarat</div>
+                                <div class="pl-4">├── Modul 3: Lab Studi Kasus Hukum & Dam</div>
+                                <div class="pl-4">├── Modul 4: Studio Simulasi Manasik (Kanvas 2D)</div>
+                                <div class="pl-4">└── Modul 5: Ujian Kompetensi (10 Soal) → [SKOR & XP]</div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-3">
+                            <h4 class="font-extrabold text-slate-900 text-base">3. Storyboard Antarmuka</h4>
+                            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-2 text-slate-700">
+                                <p><strong>Halaman Utama:</strong> Landing page modern dengan ilustrasi animasi Ka'bah, input nama siswa, dan tombol Mulai.</p>
+                                <p><strong>Layout Desktop:</strong> Sidebar navigasi kiri dengan pelacak XP real-time + Workspace kanan dominan putih-hijau.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <textarea id="hidden-copy-area" class="sr-only"></textarea>
+
+    <script>
+        // =========================================================================
+        // 0. LOGIKA HALAMAN UTAMA (LANDING PAGE) KE MENU UTAMA
+        // =========================================================================
+        function enterMainApp() {
+            playClickSound('correct');
+            const nameInput = document.getElementById('student-name-input').value.trim();
+            const greetingEl = document.getElementById('sidebar-user-greeting');
+            if (nameInput) {
+                greetingEl.textContent = `Halo, ${nameInput}!`;
+            } else {
+                greetingEl.textContent = `Halo, Calon Jamaah!`;
+            }
+
+            const landing = document.getElementById('landing-screen');
+            const mainApp = document.getElementById('main-app-container');
+
+            landing.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                landing.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                resizeManasikCanvas();
+                showToast(nameInput ? `Selamat belajar, ${nameInput}!` : "Selamat datang di Menu Utama!");
+            }, 350);
+        }
+
+        function returnToLanding() {
+            playClickSound();
+            if (isVideoPlaying) toggleVideoMode();
+            const landing = document.getElementById('landing-screen');
+            const mainApp = document.getElementById('main-app-container');
+
+            mainApp.classList.add('hidden');
+            landing.classList.remove('hidden', 'pointer-events-none');
+            setTimeout(() => {
+                landing.classList.remove('opacity-0');
+            }, 20);
+        }
+
+        // =========================================================================
+        // 1. SISTEM POIN XP & AUDIO INTERAKTIF
+        // =========================================================================
+        let userXP = 10;
+        const earnedActions = new Set();
+
+        function addXP(amount, actionId, label) {
+            if (actionId && earnedActions.has(actionId)) return;
+            if (actionId) earnedActions.add(actionId);
+            userXP += amount;
+
+            const pct = Math.min(100, Math.round((userXP / 150) * 100));
+            document.getElementById('xp-display').textContent = `${userXP} XP`;
+            document.getElementById('xp-display-mobile').textContent = `${userXP} XP`;
+            document.getElementById('global-progress-bar').style.width = `${pct}%`;
+
+            let rank = "Calon Jamaah Pemula";
+            if (userXP >= 120) rank = "Muthawwif Muda (Mumtaz)";
+            else if (userXP >= 60) rank = "Pelajar Fikih Aktif";
+            document.getElementById('xp-rank-label').textContent = `Level: ${rank}`;
+
+            if (label) {
+                showToast(`+${amount} XP • ${label}`);
+            }
+        }
+
+        function playClickSound(type = 'click') {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    const synth = new Tone.Synth().toDestination();
+                    if (type === 'correct') {
+                        synth.triggerAttackRelease("C5", "16n");
+                        setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 90);
+                    } else if (type === 'wrong') {
+                        synth.triggerAttackRelease("A3", "8n");
+                    } else if (type === 'throw') {
+                        synth.triggerAttackRelease("D5", "32n");
+                    } else {
+                        synth.triggerAttackRelease("G4", "32n");
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function speakText(text) {
+            playClickSound();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'id-ID';
+                u.rate = 0.95;
+                window.speechSynthesis.speak(u);
+                showToast("Memutar suara narator...");
+            }
+        }
+
+        function showToast(msg, title = "Berhasil") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 2800);
+        }
+
+        // =========================================================================
+        // 2. NAVIGASI DESKTOP SIDEBAR
+        // =========================================================================
+        const viewMeta = {
+            dashboard: { title: "Ketentuan Ibadah Haji dan Umrah", crumb: "Beranda & Peta Konsep" },
+            konsep: { title: "Kartu Konsep Interaktif & Dalil Naqli", crumb: "Kartu Konsep & Dalil" },
+            miqat: { title: "Radar Miqat Makani & Syarat Sah Ibadah", crumb: "Radar Miqat & Syarat" },
+            kasus: { title: "Laboratorium Fikih & Studi Kasus Dam", crumb: "Lab Fikih & Larangan" },
+            simulasi: { title: "Studio Simulasi Manasik Haji Tamattu'", crumb: "Studio Simulasi Manasik" },
+            evaluasi: { title: "Ujian Kompetensi Fikih Kelas VIII", crumb: "Ujian Kompetensi" },
+            proyek: { title: "Perangkat Perancangan Media (GBIM & Flow Card)", crumb: "Dokumen Proyek" }
+        };
+
+        function navigateApp(viewId) {
+            playClickSound();
+            if (viewId !== 'simulasi' && isVideoPlaying) toggleVideoMode();
+
+            document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
+            document.querySelectorAll('.sidebar-btn').forEach(b => {
+                b.classList.remove('sidebar-active');
+                b.classList.add('text-slate-600');
+            });
+
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${viewId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('sidebar-active');
+                activeBtn.classList.remove('text-slate-600');
+            }
+
+            document.getElementById('page-header-title').textContent = viewMeta[viewId].title;
+            document.getElementById('breadcrumb-current').textContent = viewMeta[viewId].crumb;
+
+            addXP(5, `visit-${viewId}`, null);
+            if (viewId === 'simulasi') resizeManasikCanvas();
+        }
+
+        // =========================================================================
+        // 3. INTERAKSI PETA KONSEP & FLIP CARDS
+        // =========================================================================
+        const conceptNodesData = [
+            { kd: "Subcapaian 3.1.1", title: "Pengertian Haji & Umrah beserta Dalil Naqli", desc: "Memahami makna bahasa & istilah haji dan umrah, hukum menurut 4 mazhab, serta dalil QS. Ali Imran: 97 dan QS. Al-Baqarah: 196.", target: "konsep" },
+            { kd: "Subcapaian 3.1.2", title: "Syarat Wajib & Ketentuan Miqat (Zamani & Makani)", desc: "Mengidentifikasi 5 syarat wajib haji serta batas tempat ihram (Bir Ali, Yalamlam, Juhfah, Qarnul Manazil, Dzatu Irqin).", target: "miqat" },
+            { kd: "Subcapaian 3.1.3", title: "Perbedaan Rukun Haji & Wajib Haji", desc: "Membedakan amalan yang menentukan sahnya haji (Rukun) dengan amalan yang mewajibkan denda Dam jika ditinggalkan (Wajib).", target: "kasus" },
+            { kd: "Subcapaian 3.1.4", title: "Sunnah Ihram, 10 Larangan & Konsekuensi Dam", desc: "Menguasai larangan khusus laki-laki, perempuan, dan umum selama berihram beserta ketentuan denda damnya.", target: "kasus" },
+            { kd: "Subcapaian 4.1.1", title: "Macam Pelaksanaan Haji & Simulasi Manasik", desc: "Mempraktikkan urutan manasik Haji Tamattu' dari Miqat, Thawaf, Sa'i, Wukuf di Arafah, Mabit, hingga Melontar Jumrah.", target: "simulasi" }
+        ];
+
+        function selectConceptNode(idx) {
+            playClickSound();
+            addXP(5, `node-${idx}`, "Eksplorasi Peta Konsep");
+            document.querySelectorAll('.concept-node').forEach((n, i) => {
+                n.className = i === idx
+                    ? "concept-node p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50/70 text-left transition shadow-sm"
+                    : "concept-node p-4 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition";
+            });
+            const d = conceptNodesData[idx];
+            document.getElementById('node-preview-kd').textContent = d.kd;
+            document.getElementById('node-preview-title').textContent = d.title;
+            document.getElementById('node-preview-desc').textContent = d.desc;
+            document.getElementById('node-preview-btn').onclick = () => navigateApp(d.target);
+        }
+
+        function toggleFlipCard(el, id) {
+            playClickSound();
+            el.classList.toggle('flipped');
+            addXP(10, id, "Membuka Kartu Konsep");
+        }
+
+        const dalilList = [
+            {
+                source: "Surah Ali Imran Ayat 97 (Kewajiban Haji)",
+                arabic: "وَلِلَّهِ عَلَى النَّاسِ حِجُّ الْبَيْتِ مَنِ اسْتَطَاعَ إِلَيْهِ سَبِيلًا ۚ وَمَن كَفَرَ فَإِنَّ اللَّهَ غَنِيٌّ عَنِ الْعَالَمِينَ",
+                trans: "\"Mengerjakan haji adalah kewajiban manusia terhadap Allah, yaitu (bagi) orang yang sanggup mengadakan perjalanan ke Baitullah. Barangsiapa mengingkari (kewajiban haji), maka sesungguhnya Allah Maha Kaya dari semesta alam.\"",
+                audio: "Walillahi alannasi hijjul baiti manistatho a ilaihi sabila. Mengerjakan haji adalah kewajiban manusia terhadap Allah bagi orang yang mampu."
+            },
+            {
+                source: "Surah Al-Baqarah Ayat 196 (Perintah Menyempurnakan Haji & Umrah)",
+                arabic: "وَأَتِمُّوا الْحَجَّ وَالْعُمْرَةَ لِلَّهِ",
+                trans: "\"Dan sempurnakanlah ibadah haji dan umrah karena Allah.\"",
+                audio: "Wa atimmul hajja wal umrata lillah. Dan sempurnakanlah ibadah haji dan umrah karena Allah."
+            },
+            {
+                source: "Hadits Riwayat Muslim (Kewajiban Sekali Seumur Hidup)",
+                arabic: "أَيُّهَا النَّاسُ قَدْ فَرَضَ اللَّهُ عَلَيْكُمُ الْحَجَّ فَحُجُّوا ... لَوْ قُلْتُ نَعَمْ لَوَجَبَتْ وَلَمَا اسْتَطَعْتُمْ",
+                trans: "Rasulullah SAW bersabda: \"Wahai manusia, sungguh Allah telah mewajibkan haji atas kalian, maka berhajilah.\" Sahabat bertanya apakah setiap tahun, beliau menjawab: \"Seandainya Aku katakan ya, niscaya wajib setiap tahun dan kalian tidak akan mampu.\"",
+                audio: "Hadits Riwayat Muslim menegaskan bahwa kewajiban ibadah haji adalah cukup sekali seumur hidup bagi yang mampu."
+            }
+        ];
+        let currentDalilIdx = 0;
+
+        function switchDalil(idx) {
+            playClickSound();
+            currentDalilIdx = idx;
+            document.querySelectorAll('.dalil-tab').forEach((t, i) => {
+                t.className = i === idx
+                    ? "dalil-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition"
+                    : "dalil-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-emerald-50 transition";
+            });
+            const d = dalilList[idx];
+            document.getElementById('dalil-source').textContent = d.source;
+            document.getElementById('dalil-arabic').textContent = d.arabic;
+            document.getElementById('dalil-trans').textContent = d.trans;
+            addXP(5, `dalil-${idx}`, "Mempelajari Dalil");
+        }
+
+        function readDalilAudio() {
+            speakText(dalilList[currentDalilIdx].audio);
+        }
+
+        // =========================================================================
+        // 4. RADAR MIQAT & CHECKLIST SYARAT THAWAF / SA'I
+        // =========================================================================
+        const miqatRadarData = [
+            { x: 200, y: 30, label: "Bir Ali (Utara • ±450 km)", desc: "Dzul Hulaifah (Bir Ali): Terletak di sebelah utara Makkah (± 450 km). Menjadi miqat jamaah yang datang dari Madinah, termasuk jamaah haji Indonesia gelombang kedua." },
+            { x: 200, y: 220, label: "Yalamlam (Selatan • ±92 km)", desc: "Yalamlam: Terletak di arah selatan Makkah. Menjadi batas miqat bagi jamaah dari Yaman, Indonesia (Gelombang I), dan negara-negara Asia Tenggara." },
+            { x: 110, y: 65, label: "Juhfah (Barat Laut • ±183 km)", desc: "Juhfah: Terletak di arah barat laut Makkah (dekat Rabigh). Menjadi miqat bagi jamaah dari arah Mesir, Syam (Suriah, Palestina, Yordania), dan Maroko." },
+            { x: 295, y: 125, label: "Qarnul Manazil (Timur • ±75 km)", desc: "Qarnul Manazil (As-Sailul Kabir): Terletak di sebelah timur Makkah. Menjadi miqat bagi penduduk Najd (Riyadh) dan wilayah sekitarnya." },
+            { x: 280, y: 55, label: "Dzatu Irqin (Timur Laut • ±94 km)", desc: "Dzatu Irqin: Terletak di arah timur laut Makkah. Menjadi batas miqat bagi jamaah yang datang dari Irak dan wilayah Masyriq (timur)." }
+        ];
+
+        function selectMiqatRadar(idx) {
+            playClickSound();
+            addXP(5, `miqat-${idx}`, "Mengaktifkan Radar Miqat");
+            document.querySelectorAll('.miqat-radar-btn').forEach((b, i) => {
+                b.className = i === idx
+                    ? "miqat-radar-btn w-full p-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-50 text-left transition flex items-center justify-between"
+                    : "miqat-radar-btn w-full p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-emerald-400 text-left transition flex items-center justify-between";
+            });
+
+            const m = miqatRadarData[idx];
+            const line = document.getElementById('radar-line');
+            const pt = document.getElementById('radar-point');
+            const lbl = document.getElementById('radar-point-label');
+            line.setAttribute('x1', m.x);
+            line.setAttribute('y1', m.y);
+            pt.setAttribute('cx', m.x);
+            pt.setAttribute('cy', m.y);
+            lbl.setAttribute('x', m.x);
+            lbl.setAttribute('y', m.y > 180 ? m.y + 18 : m.y - 12);
+            lbl.textContent = m.label;
+            document.getElementById('miqat-detail-card').textContent = m.desc;
+        }
+
+        const syaratThawafList = [
+            "Berniat thawaf tanpa tujuan lain",
+            "Suci dari hadats besar, hadats kecil, dan najis",
+            "Menutup aurat dengan sempurna",
+            "Memulai & mengakhiri sejajar Hajar Aswad",
+            "Dilakukan 7 kali putaran dengan yakin",
+            "Dilakukan di dalam Masjidil Haram",
+            "Di luar bangunan Ka'bah & Hijir Isma'il",
+            "Ka'bah selalu di sebelah kiri (berlawanan jarum jam)"
+        ];
+        const syaratSaiList = [
+            "Berniat sa'i semata-mata karena Allah",
+            "Dimulai dari bukit Shafa dan berakhir di Marwah",
+            "Sa'i umrah dilakukan sesudah thawaf umrah",
+            "Sa'i haji dilakukan sesudah thawaf ifadhah",
+            "Thawaf sebelumnya harus thawaf yang sah",
+            "Dilakukan 7 kali perjalanan dengan yakin",
+            "Dilakukan di lintasan Mas'a (Shafa - Marwah)"
+        ];
+
+        function initChecklists() {
+            const tBox = document.getElementById('thawaf-checklist');
+            syaratThawafList.forEach((item, i) => {
+                const btn = document.createElement('button');
+                btn.className = "thawaf-item w-full p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 text-left text-xs flex items-center gap-2.5 transition";
+                btn.innerHTML = `<span class="w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-white text-[10px] shrink-0"><i class="fa-solid fa-check"></i></span><span>${i + 1}. ${item}</span>`;
+                btn.onclick = () => {
+                    playClickSound('correct');
+                    btn.classList.toggle('checked-item');
+                    const checked = btn.classList.contains('checked-item');
+                    btn.classList.toggle('bg-emerald-50', checked);
+                    btn.classList.toggle('border-emerald-500', checked);
+                    btn.querySelector('span').classList.toggle('bg-emerald-600', checked);
+                    const total = document.querySelectorAll('.thawaf-item.checked-item').length;
+                    document.getElementById('thawaf-check-count').textContent = `${total} / 8 Dicek`;
+                    if (total === 8) addXP(15, 'all-thawaf', 'Menguasai 8 Syarat Thawaf');
+                };
+                tBox.appendChild(btn);
+            });
+
+            const sBox = document.getElementById('sai-checklist');
+            syaratSaiList.forEach((item, i) => {
+                const btn = document.createElement('button');
+                btn.className = "sai-item w-full p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 text-left text-xs flex items-center gap-2.5 transition";
+                btn.innerHTML = `<span class="w-5 h-5 rounded-md border border-slate-300 flex items-center justify-center text-white text-[10px] shrink-0"><i class="fa-solid fa-check"></i></span><span>${i + 1}. ${item}</span>`;
+                btn.onclick = () => {
+                    playClickSound('correct');
+                    btn.classList.toggle('checked-item');
+                    const checked = btn.classList.contains('checked-item');
+                    btn.classList.toggle('bg-emerald-50', checked);
+                    btn.classList.toggle('border-emerald-500', checked);
+                    btn.querySelector('span').classList.toggle('bg-emerald-600', checked);
+                    const total = document.querySelectorAll('.sai-item.checked-item').length;
+                    document.getElementById('sai-check-count').textContent = `${total} / 7 Dicek`;
+                    if (total === 7) addXP(15, 'all-sai', "Menguasai 7 Syarat Sa'i");
+                };
+                sBox.appendChild(btn);
+            });
+        }
+
+        // =========================================================================
+        // 5. LABORATORIUM STUDI KASUS FIKIH
+        // =========================================================================
+        const casesData = [
+            {
+                scenario: "Pak Ahmad melaksanakan Haji Tamattu'. Karena kelelahan setelah wukuf di Arafah, ia tertidur di bus dan melewati Muzdalifah tanpa sempat mabit (bermalam) melewati tengah malam. Bagaimana hukum haji Pak Ahmad?",
+                correct: 1,
+                explanation: "Tepat! Mabit di Muzdalifah termasuk Wajib Haji. Jika ditinggalkan tanpa uzur syar'i, hajinya tetap sah tetapi wajib membayar Dam menyembelih 1 ekor kambing."
+            },
+            {
+                scenario: "Ibu Fatimah berangkat umrah, namun saat tiba di Masjidil Haram ia langsung melakukan Sa'i 7 kali sebelum melaksanakan Thawaf mengelilingi Ka'bah. Bagaimana hukum Sa'i Ibu Fatimah?",
+                correct: 0,
+                explanation: "Benar! Salah satu syarat sah Sa'i dan Rukun Umrah adalah Tertib (Thawaf terlebih dahulu baru Sa'i). Maka Sa'i-nya tidak sah dan harus diulang setelah Thawaf."
+            },
+            {
+                scenario: "Ketika sedang berihram, seorang jamaah laki-laki tidak sengaja memakai peci penutup kepala selama beberapa jam karena lupa. Apa konsekuensi hukum yang berlaku?",
+                correct: 1,
+                explanation: "Tepat! Menutup kepala bagi laki-laki adalah larangan ihram. Hajinya tetap sah, namun ia wajib membayar dam/fidyah."
+            },
+            {
+                scenario: "Seorang jamaah haji tidak melaksanakan Wukuf di Padang Arafah pada tanggal 9 Dzulhijjah hingga terbit fajar 10 Dzulhijjah karena salah jadwal. Bagaimana status hajinya?",
+                correct: 0,
+                explanation: "Benar! Wukuf di Arafah adalah Rukun Haji yang paling utama ('Al-Hajju Arafah'). Jika ditinggalkan, hajinya tidak sah dan wajib diqadha pada tahun berikutnya."
+            }
+        ];
+        let currentCaseIdx = 0;
+
+        function evaluateCase(choice) {
+            const c = casesData[currentCaseIdx];
+            const fb = document.getElementById('case-feedback');
+            fb.classList.remove('hidden');
+            if (choice === c.correct) {
+                playClickSound('correct');
+                fb.className = "mt-4 p-4 rounded-2xl text-xs sm:text-sm bg-emerald-100 text-emerald-950 border border-emerald-300 font-medium";
+                fb.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> ${c.explanation}`;
+                addXP(10, `case-${currentCaseIdx}`, "Memecahkan Studi Kasus Fikih");
+            } else {
+                playClickSound('wrong');
+                fb.className = "mt-4 p-4 rounded-2xl text-xs sm:text-sm bg-rose-50 text-rose-900 border border-rose-200 font-medium";
+                fb.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> Kurang tepat. ${c.explanation}`;
+            }
+        }
+
+        function nextCase() {
+            playClickSound();
+            currentCaseIdx = (currentCaseIdx + 1) % casesData.length;
+            document.getElementById('case-counter').textContent = `Kasus ${currentCaseIdx + 1} dari ${casesData.length}`;
+            document.getElementById('case-scenario').textContent = casesData[currentCaseIdx].scenario;
+            document.getElementById('case-feedback').classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 6. SIMULASI MANASIK HAJI TAMATTU' + ANIMASI CANVAS 2D INTERAKTIF
+        // =========================================================================
+        const simulationSteps = [
+            {
+                animType: "miqat",
+                date: "Bulan Syawal / Dzulqa'dah",
+                location: "Miqat (Bir Ali / Yalamlam)",
+                title: "1. Ihram Umrah dari Miqat",
+                desc: "Jamaah mandi sunnah, memakai pakaian ihram (2 helai kain putih tanpa jahitan bagi laki-laki), shalat sunnah ihram 2 rakaat, lalu berniat umrah dari batas miqat.",
+                arabic: "لَبَّيْكَ اللَّهُمَّ عُمْرَةً — لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ",
+                latin: "\"Labbaikallahumma 'Umratan\" (Aku sambut panggilan-Mu ya Allah untuk berumrah)."
+            },
+            {
+                animType: "thawaf_sai",
+                date: "Setibanya di Makkah",
+                location: "Masjidil Haram (Ka'bah, Shafa & Marwah)",
+                title: "2. Thawaf, Sa'i, dan Tahallul Umrah",
+                desc: "Mengelilingi Ka'bah 7 putaran berlawanan arah jarum jam dari Hajar Aswad (Thawaf), berjalan Shafa ke Marwah 7 kali (Sa'i), lalu memotong rambut min. 3 helai (Tahallul).",
+                arabic: "بِسْمِ اللَّهِ وَاللَّهُ أَكْبَرُ",
+                latin: "\"Bismillahi wallahu akbar\" (Dibaca saat memulai putaran thawaf)."
+            },
+            {
+                animType: "mina_tent",
+                date: "8 Dzulhijjah (Hari Tarwiyah)",
+                location: "Makkah menuju Mina",
+                title: "3. Ihram Haji & Mabit di Mina",
+                desc: "Jamaah kembali memakai pakaian ihram dari tempat tinggal di Makkah dengan niat ibadah haji, lalu menuju Mina untuk bermalam (mabit) persiapan menuju Arafah.",
+                arabic: "لَبَّيْكَ اللَّهُمَّ حَجًّا",
+                latin: "\"Labbaikallahumma Hajjan\" (Aku sambut panggilan-Mu ya Allah untuk berhaji)."
+            },
+            {
+                animType: "arafah",
+                date: "9 Dzulhijjah (Puncak Haji)",
+                location: "Padang Arafah (Jabal Rahmah)",
+                title: "4. Wukuf di Arafah (Rukun Utama Haji)",
+                desc: "Berdiam diri di Padang Arafah mulai tergelincir matahari (Dzuhur) 9 Dzulhijjah hingga terbit fajar 10 Dzulhijjah. Diisi khutbah wukuf, shalat jamak qashar, dzikir, dan doa.",
+                arabic: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ",
+                latin: "\"Laa ilaaha illallahu wahdahu laa syariika lah...\" (Dzikir utama saat wukuf)."
+            },
+            {
+                animType: "muzdalifah",
+                date: "Malam 10 Dzulhijjah",
+                location: "Muzdalifah",
+                title: "5. Mabit di Muzdalifah & Mengambil Kerikil",
+                desc: "Setelah matahari terbenam pada 9 Dzulhijjah, jamaah bergerak menuju Muzdalifah untuk bermalam (mabit) melewati tengah malam sambil mengumpulkan batu kerikil.",
+                arabic: "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ",
+                latin: "Memperbanyak bacaan talbiyah, shalawat, dan istighfar."
+            },
+            {
+                animType: "jumrah",
+                date: "10 - 13 Dzulhijjah",
+                location: "Jamarat (Mina)",
+                title: "6. Melontar Jumrah & Tahallul",
+                desc: "Pada 10 Dzulhijjah melontar Jumrah Aqabah 7 kali lalu Tahallul Awal. Pada hari Tasyriq (11, 12, 13 Dzulhijjah), mabit di Mina dan melontar Jumrah Ula, Wustha, & Aqabah.",
+                arabic: "بِسْمِ اللَّهِ اللَّهُ أَكْبَرُ رَجْمًا لِلشَّيَاطِينِ",
+                latin: "\"Bismillahi wallahu akbar\" (Diucapkan setiap melempar satu kerikil)."
+            },
+            {
+                animType: "thawaf_wada",
+                date: "Setelah dari Mina",
+                location: "Masjidil Haram, Makkah",
+                title: "7. Thawaf Ifadhah, Sa'i Haji, & Thawaf Wada'",
+                desc: "Kembali ke Makkah melaksanakan rukun Thawaf Ifadhah dan Sa'i haji (Tahallul Tsani). Menjelang pulang ke tanah air, wajib melaksanakan Thawaf Wada' (perpisahan).",
+                arabic: "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+                latin: "Doa sapu jagat antara Rukun Yamani dan Hajar Aswad."
+            }
+        ];
+
+        let currentSimIndex = 0;
+        let isVideoPlaying = false;
+        let videoTimer = null;
+        let animTick = 0;
+        let stepActionCount = 0;
+        let activePebbles = [];
+
+        function updateSimUI() {
+            const step = simulationSteps[currentSimIndex];
+            stepActionCount = 0;
+            activePebbles = [];
+
+            document.getElementById('step-counter').textContent = `Tahap ${currentSimIndex + 1} / ${simulationSteps.length}`;
+            document.getElementById('sim-date').textContent = step.date;
+            document.getElementById('sim-location').innerHTML = `<i class="fa-solid fa-location-dot mr-1"></i> ${step.location}`;
+            document.getElementById('sim-title').textContent = step.title;
+            document.getElementById('sim-desc').textContent = step.desc;
+            document.getElementById('sim-arabic').textContent = step.arabic;
+            document.getElementById('sim-latin').textContent = step.latin;
+
+            const bar = document.getElementById('sim-stepper-bar');
+            bar.innerHTML = '';
+            simulationSteps.forEach((s, idx) => {
+                const seg = document.createElement('button');
+                seg.className = `h-2.5 rounded-full transition-all ${idx <= currentSimIndex ? 'bg-emerald-500' : 'bg-slate-200 hover:bg-emerald-200'}`;
+                seg.title = s.title;
+                seg.onclick = () => {
+                    playClickSound();
+                    currentSimIndex = idx;
+                    updateSimUI();
+                };
+                bar.appendChild(seg);
+            });
+
+            updatePracticeControls();
+
+            const btnPrev = document.getElementById('btn-sim-prev');
+            const btnNext = document.getElementById('btn-sim-next');
+            btnPrev.disabled = currentSimIndex === 0;
+            btnPrev.className = currentSimIndex === 0
+                ? "px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-400 cursor-not-allowed transition flex items-center gap-2"
+                : "px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 transition flex items-center gap-2";
+
+            btnNext.innerHTML = currentSimIndex === simulationSteps.length - 1
+                ? `Selesai Simulasi <i class="fa-solid fa-check"></i>`
+                : `Tahap Selanjutnya <i class="fa-solid fa-arrow-right"></i>`;
+        }
+
+        function updatePracticeControls() {
+            const type = simulationSteps[currentSimIndex].animType;
+            const statusEl = document.getElementById('sim-action-counter');
+            const btnEl = document.getElementById('btn-step-practice');
+
+            if (type === 'thawaf_sai' || type === 'thawaf_wada') {
+                statusEl.textContent = `Putaran Thawaf: ${stepActionCount} / 7`;
+                btnEl.innerHTML = `<i class="fa-solid fa-rotate-left"></i> <span>Tambah Putaran</span>`;
+            } else if (type === 'muzdalifah') {
+                statusEl.textContent = `Kerikil Terkumpul: ${stepActionCount} / 7`;
+                btnEl.innerHTML = `<i class="fa-solid fa-gem"></i> <span>Ambil Kerikil</span>`;
+            } else if (type === 'jumrah') {
+                statusEl.textContent = `Lontaran Jumrah: ${stepActionCount} / 7`;
+                btnEl.innerHTML = `<i class="fa-solid fa-bullseye"></i> <span>Lontar Kerikil</span>`;
+            } else {
+                statusEl.textContent = stepActionCount > 0 ? `Talbiyah Dilafalkan (${stepActionCount}x)` : `Status: Siap Niat`;
+                btnEl.innerHTML = `<i class="fa-solid fa-hands-praying"></i> <span>Lafalkan Talbiyah</span>`;
+            }
+        }
+
+        function triggerStepPractice() {
+            const type = simulationSteps[currentSimIndex].animType;
+            if (type === 'jumrah') {
+                playClickSound('throw');
+                stepActionCount = Math.min(7, stepActionCount + 1);
+                activePebbles.push({ progress: 0 });
+                if (stepActionCount === 7) addXP(15, 'sim-jumrah', 'Menyelesaikan 7 Lontaran Jumrah');
+            } else if (type === 'thawaf_sai' || type === 'thawaf_wada' || type === 'muzdalifah') {
+                playClickSound('correct');
+                stepActionCount = Math.min(7, stepActionCount + 1);
+                if (stepActionCount === 7) addXP(15, `sim-${type}`, 'Menyelesaikan 7 Hitungan Manasik');
+            } else {
+                playClickSound('correct');
+                stepActionCount++;
+                speakText("Labbaikallahumma labbaik, labbaika laa syariika laka labbaik");
+                addXP(10, `sim-talbiyah-${currentSimIndex}`, 'Melafalkan Niat & Talbiyah');
+            }
+            updatePracticeControls();
+        }
+
+        function readCurrentStepNarration() {
+            const step = simulationSteps[currentSimIndex];
+            speakText(`${step.title}. ${step.desc}`);
+        }
+
+        function changeSimStep(delta) {
+            playClickSound();
+            currentSimIndex += delta;
+            if (currentSimIndex < 0) currentSimIndex = 0;
+            if (currentSimIndex >= simulationSteps.length) {
+                currentSimIndex = simulationSteps.length - 1;
+                if (isVideoPlaying) toggleVideoMode();
+                addXP(20, 'sim-complete', 'Menyelesaikan Seluruh Alur Manasik');
+            }
+            updateSimUI();
+        }
+
+        function toggleVideoMode() {
+            playClickSound();
+            const btn = document.getElementById('btn-video-play');
+            isVideoPlaying = !isVideoPlaying;
+
+            if (isVideoPlaying) {
+                if (currentSimIndex === simulationSteps.length - 1) {
+                    currentSimIndex = 0;
+                    updateSimUI();
+                }
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> <span>Jeda Otomatis</span>`;
+                btn.classList.replace('bg-emerald-600', 'bg-rose-600');
+                showToast("Mode Putar Otomatis aktif (berpindah tiap 6 detik)");
+
+                videoTimer = setInterval(() => {
+                    if (currentSimIndex < simulationSteps.length - 1) {
+                        currentSimIndex++;
+                        updateSimUI();
+                        playClickSound();
+                    } else {
+                        toggleVideoMode();
+                        showToast("Simulasi otomatis selesai!");
+                    }
+                }, 6000);
+            } else {
+                clearInterval(videoTimer);
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> <span>Putar Otomatis</span>`;
+                btn.classList.replace('bg-rose-600', 'bg-emerald-600');
+            }
+        }
+
+        function resizeManasikCanvas() {
+            const canvas = document.getElementById('manasikCanvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width || 440;
+            canvas.height = rect.height || 248;
+        }
+
+        function drawManasikAnimation() {
+            const canvas = document.getElementById('manasikCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            animTick += 0.03;
+
+            ctx.clearRect(0, 0, w, h);
+            const type = simulationSteps[currentSimIndex].animType;
+
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, '#022c22');
+            grad.addColorStop(1, '#064e3b');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            if (type === 'thawaf_sai' || type === 'thawaf_wada') {
+                const cx = w * 0.32;
+                const cy = h * 0.52;
+                ctx.fillStyle = '#090d16';
+                ctx.fillRect(cx - 24, cy - 24, 48, 48);
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(cx - 24, cy - 15, 48, 5);
+
+                const speedBoost = 1 + stepActionCount * 0.25;
+                for (let i = 0; i < 12; i++) {
+                    const angle = -(animTick * speedBoost) + (i * Math.PI * 2) / 12;
+                    const rx = cx + Math.cos(angle) * 52;
+                    const ry = cy + Math.sin(angle) * 52;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                const sx = w * 0.78;
+                ctx.strokeStyle = '#6ee7b7';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(sx, h * 0.24);
+                ctx.lineTo(sx, h * 0.78);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = 'bold 10px Inter';
+                ctx.fillText('SHAFA', sx - 16, h * 0.19);
+                ctx.fillText('MARWAH', sx - 20, h * 0.88);
+
+                const saiY = h * 0.51 + Math.sin(animTick * 1.6) * (h * 0.24);
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(sx, saiY, 5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (type === 'arafah') {
+                ctx.fillStyle = '#065f46';
+                ctx.beginPath();
+                ctx.moveTo(w * 0.2, h * 0.85);
+                ctx.lineTo(w * 0.5, h * 0.28);
+                ctx.lineTo(w * 0.8, h * 0.85);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(w * 0.5 - 3, h * 0.20, 6, 16);
+
+                for (let i = 0; i < 9; i++) {
+                    const jx = w * 0.28 + i * (w * 0.055);
+                    const jy = h * 0.82;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(jx, jy, 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const py = jy - ((animTick * 22 + i * 14) % 55);
+                    ctx.fillStyle = 'rgba(110, 231, 183, 0.75)';
+                    ctx.beginPath();
+                    ctx.arc(jx, py, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (type === 'jumrah') {
+                const tx = w * 0.72;
+                ctx.fillStyle = '#d1fae5';
+                ctx.fillRect(tx - 10, h * 0.25, 20, h * 0.6);
+                ctx.strokeStyle = '#34d399';
+                ctx.strokeRect(tx - 24, h * 0.72, 48, 12);
+
+                const jx = w * 0.25;
+                const jy = h * 0.75;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(jx, jy, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (activePebbles.length > 0) {
+                    activePebbles.forEach(p => {
+                        p.progress += 0.045;
+                        if (p.progress <= 1) {
+                            const px = jx + (tx - jx) * p.progress;
+                            const py = jy - Math.sin(p.progress * Math.PI) * 85;
+                            ctx.fillStyle = '#34d399';
+                            ctx.beginPath();
+                            ctx.arc(px, py, 5, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+                    activePebbles = activePebbles.filter(p => p.progress <= 1);
+                } else {
+                    const t = (animTick * 0.8) % 1;
+                    const px = jx + (tx - jx) * t;
+                    const py = jy - Math.sin(t * Math.PI) * 70;
+                    ctx.fillStyle = 'rgba(167, 243, 208, 0.5)';
+                    ctx.beginPath();
+                    ctx.arc(px, py, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else {
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 6]);
+                ctx.beginPath();
+                ctx.moveTo(w * 0.15, h * 0.65);
+                ctx.quadraticCurveTo(w * 0.5, h * 0.35, w * 0.85, h * 0.65);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#34d399';
+                ctx.beginPath();
+                ctx.arc(w * 0.15, h * 0.65, 6, 0, Math.PI * 2);
+                ctx.arc(w * 0.85, h * 0.65, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                const t = (Math.sin(animTick * 0.75) + 1) / 2;
+                const bx = (1 - t) * (1 - t) * (w * 0.15) + 2 * (1 - t) * t * (w * 0.5) + t * t * (w * 0.85);
+                const by = (1 - t) * (1 - t) * (h * 0.65) + 2 * (1 - t) * t * (h * 0.35) + t * t * (h * 0.65);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(bx, by, 7, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            requestAnimationFrame(drawManasikAnimation);
+        }
+
+        // =========================================================================
+        // 7. KUIS EVALUASI 10 SOAL
+        // =========================================================================
+        const quizData = [
+            { q: "Rukun haji yang paling utama sehingga apabila tidak dilaksanakan maka hajinya tidak sah dan tidak dapat diganti dengan dam adalah...", options: ["Mabit di Muzdalifah", "Wukuf di Padang Arafah pada 9 Dzulhijjah", "Melontar Jumrah Aqabah", "Thawaf Wada' sebelum pulang"], answer: 1, explanation: "Benar! Wukuf di Arafah adalah rukun haji paling utama sesuai sabda Nabi SAW: 'Al-Hajju Arafah'." },
+            { q: "Perbedaan mendasar antara rukun haji dan rukun umrah terletak pada ada atau tidaknya pelaksanaan...", options: ["Ihram dari miqat", "Sa'i antara Shafa dan Marwah", "Wukuf di Arafah", "Tahallul (mencukur rambut)"], answer: 2, explanation: "Tepat! Rukun haji berjumlah 6, sedangkan rukun umrah berjumlah 5 karena tidak ada Wukuf di Arafah." },
+            { q: "Cara pelaksanaan haji dengan mendahulukan ibadah umrah pada bulan-bulan haji, bertahallul, lalu berihram haji pada tanggal 8 Dzulhijjah disebut...", options: ["Haji Ifrad", "Haji Qiran", "Haji Tamattu'", "Haji Mabrur"], answer: 2, explanation: "Benar! Haji Tamattu' mendahulukan umrah lalu haji, dan pelakunya wajib membayar dam nusuk." },
+            { q: "Bagi jamaah haji gelombang I dari Indonesia yang langsung menuju Makkah via pesawat, batas miqat makani mereka adalah...", options: ["Dzul Hulaifah (Bir Ali)", "Yalamlam", "Juhfah", "Dzatu Irqin"], answer: 1, explanation: "Tepat! Yalamlam adalah miqat bagi jamaah yang datang dari arah Yaman, Indonesia, dan Asia Tenggara." },
+            { q: "Berikut ini yang merupakan larangan khusus bagi jamaah laki-laki selama berihram adalah...", options: ["Memakai cadar dan sarung tangan", "Memakai pakaian yang berjahit dan menutup kepala", "Membaca talbiyah dengan suara keras", "Mandi membersihkan badan tanpa sabun wangi"], answer: 1, explanation: "Benar! Laki-laki yang berihram dilarang memakai pakaian berjahit dan menutup kepala." },
+            { q: "Jika seorang jamaah haji meninggalkan salah satu Wajib Haji tanpa uzur, maka status hajinya adalah...", options: ["Batal dan harus mengulang tahun depan", "Tetap sah tetapi wajib membayar dam (denda)", "Tetap sah tanpa sanksi apapun", "Berubah menjadi ibadah umrah"], answer: 1, explanation: "Tepat! Meninggalkan Wajib Haji tidak membatalkan haji, tetapi wajib diganti dengan membayar dam." },
+            { q: "Dalam pelaksanaan thawaf mengelilingi Ka'bah sebanyak 7 putaran, posisi Ka'bah harus selalu berada di...", options: ["Sebelah kanan orang yang thawaf", "Sebelah kiri orang yang thawaf (berlawanan jarum jam)", "Di depan wajah jamaah", "Bebas sesuai arah langkah jamaah"], answer: 1, explanation: "Benar! Ka'bah harus berada di sebelah kiri (berlawanan arah jarum jam) dimulai dari Hajar Aswad." },
+            { q: "Jamaah haji yang meninggalkan Mina pada tanggal 12 Dzulhijjah sebelum matahari terbenam setelah melontar tiga jumrah disebut mengambil...", options: ["Nafar Tsani", "Nafar Awal", "Tahallul Awal", "Miqat Zamani"], answer: 1, explanation: "Tepat! Nafar Awal keluar Mina pada 12 Dzulhijjah, sedangkan Nafar Tsani pada 13 Dzulhijjah." },
+            { q: "Apabila seseorang wajib membayar dam berupa 1 ekor kambing namun tidak mampu membelinya, penggantinya adalah berpuasa selama...", options: ["3 hari di Tanah Suci saja", "7 hari setelah pulang ke tanah air", "10 hari (3 hari di Tanah Suci dan 7 hari di tanah air)", "30 hari berturut-turut"], answer: 2, explanation: "Benar! Pengganti dam kambing adalah puasa 10 hari: 3 hari di masa haji dan 7 hari di tanah air." },
+            { q: "Menurut pendapat Mazhab Al-Hanafiyah dan Al-Malikiyah, hukum melaksanakan ibadah umrah adalah...", options: ["Fardhu 'Ain", "Sunnah", "Mubah", "Fardhu Kifayah"], answer: 1, explanation: "Tepat! Mazhab Hanafi dan Maliki berpendapat hukum umrah adalah sunnah, sedangkan Syafi'i dan Hanbali wajib." }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let answered = false;
+
+        function renderQuiz() {
+            const item = quizData[currentQuizIdx];
+            answered = false;
+            document.getElementById('quiz-progress-text').textContent = `Soal ${currentQuizIdx + 1} / ${quizData.length}`;
+            document.getElementById('quiz-question').textContent = item.q;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsDiv = document.getElementById('quiz-options');
+            optionsDiv.innerHTML = '';
+
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition text-sm font-medium flex items-center gap-3";
+                btn.innerHTML = `<span class="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center text-xs shrink-0">${String.fromCharCode(65 + idx)}</span> <span>${opt}</span>`;
+                btn.onclick = () => checkQuizAnswer(idx, btn);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkQuizAnswer(selectedIdx, btnElement) {
+            if (answered) return;
+            answered = true;
+
+            const item = quizData[currentQuizIdx];
+            const feedback = document.getElementById('quiz-feedback');
+            const allButtons = document.getElementById('quiz-options').querySelectorAll('button');
+
+            allButtons.forEach((b, i) => {
+                if (i === item.answer) {
+                    b.classList.remove('border-slate-200');
+                    b.classList.add('border-emerald-600', 'bg-emerald-50', 'text-emerald-950', 'font-bold');
+                }
+            });
+
+            if (selectedIdx === item.answer) {
+                playClickSound('correct');
+                quizScore += 10;
+                feedback.className = "mt-4 p-4 rounded-2xl text-sm bg-emerald-100 text-emerald-950 border border-emerald-200";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> ${item.explanation}`;
+            } else {
+                playClickSound('wrong');
+                btnElement.classList.remove('border-slate-200');
+                btnElement.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                feedback.className = "mt-4 p-4 rounded-2xl text-sm bg-rose-100 text-rose-900 border border-rose-200";
+                feedback.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> Kurang tepat. ${item.explanation}`;
+            }
+
+            feedback.classList.remove('hidden');
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            playClickSound();
+            currentQuizIdx++;
+            if (currentQuizIdx < quizData.length) {
+                renderQuiz();
+            } else {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('quiz-result').classList.remove('hidden');
+                document.getElementById('quiz-score-display').textContent = quizScore;
+                addXP(30, 'quiz-done', 'Menyelesaikan Ujian Kompetensi');
+                const pred = document.getElementById('quiz-predicate');
+                pred.textContent = quizScore >= 80
+                    ? "Mumtaz (Sangat Baik) — Menguasai Ketentuan Haji & Umrah!"
+                    : quizScore >= 60 ? "Jayyid (Cukup Baik) — Tingkatkan Pemahaman Detail!" : "Perlu Pendalaman Materi";
+            }
+        }
+
+        function resetQuiz() {
+            playClickSound();
+            currentQuizIdx = 0;
+            quizScore = 0;
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderQuiz();
+        }
+
+        function copyProjectDocs() {
+            const textToCopy = `DOKUMEN PERANCANGAN MEDIA PEMBELAJARAN DIGITAL
+Mata Pelajaran: Fikih Kelas VIII MTs
+Materi: Ketentuan Haji dan Umrah
+Jenis Media: Aplikasi Desktop Web Interaktif (Dominan Putih & Hijau)
+
+1. GBIM (GARIS BESAR ISI MEDIA)
+- 3.1.1 Pengertian & Dalil Haji/Umrah -> 3D Flip-Card & Pemutar Dalil Audio
+- 3.1.2 Syarat Wajib & Miqat -> Radar Miqat Makani SVG & Checklist Syarat Thawaf/Sa'i
+- 3.1.3 & 3.1.4 Rukun, Wajib & Larangan -> Laboratorium Studi Kasus Fikih & Dam
+- 4.1.1 Simulasi Manasik -> Kanvas Animasi 2D Klik-Aksi 7 Tahap & Evaluasi 10 Soal
+
+2. FLOW CARD
+Landing Page (Input Nama) -> Dashboard & Peta Konsep -> [Kartu Konsep 3D | Radar Miqat | Lab Studi Kasus | Studio Simulasi Manasik | Ujian Kompetensi] -> Skor & Level XP.`;
+
+            const area = document.getElementById('hidden-copy-area');
+            area.value = textToCopy;
+            area.select();
+            document.execCommand('copy');
+            showToast("Dokumen GBIM & Flow Card berhasil disalin!");
+        }
+
+        window.onload = function() {
+            initChecklists();
+            renderQuiz();
+            updateSimUI();
+            resizeManasikCanvas();
+            drawManasikAnimation();
+        };
+
+        window.addEventListener('resize', resizeManasikCanvas);
+    </script>
+</body>
+</html>
